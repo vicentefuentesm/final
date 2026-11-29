@@ -322,7 +322,7 @@ plt.show()
 md(r"""
 ### 5.1 ¿Qué variable se mueve antes?
 
-Comparamos el IMACEC a/a de hoy con cada predictor de hace $k$ meses (`shift(k)`, U2-04). Para que la pandemia (caída de −16 % y rebote de +20 %) no domine el resultado, calculamos las correlaciones en dos muestras: 2011–2019 y 2022–2026.
+Comparamos el IMACEC a/a de hoy con cada predictor de hace $k$ meses (`shift(k)`,). Para que la pandemia (caída de −16 % y rebote de +20 %) no domine el resultado, calculamos las correlaciones en dos muestras: 2011–2019 y 2022–2026.
 """)
 code(r"""
 predictores = ["IMCE", "TPM (cambio 12m)", "Inflación 12m", "Desempleo (cambio 12m)", "Cobre a/a", "Comercio a/a", "EPU a/a"]
@@ -359,7 +359,7 @@ md(r"""
 md(r"""
 ## 6. Estacionariedad
 
-Antes de modelar aplicamos el test **ADF** (U2-03): $H_0$ = raíz unitaria. Si $p < 0{,}05$ se rechaza y la serie es estacionaria.
+Antes de modelar aplicamos el test **ADF**: $H_0$ = raíz unitaria. Si $p < 0{,}05$ se rechaza y la serie es estacionaria.
 """)
 code(r"""
 def test_adf(serie):
@@ -394,13 +394,13 @@ md(r"""
 **Objetivo:** pronosticar la variación interanual del IMACEC, evaluar los modelos **fuera de muestra** contra un **benchmark ingenuo** y entregar la proyección a 12 meses con sus riesgos.
 
 | Modelo | Tipo | Variables | Clase de referencia |
-|---|---|---|---|
-| Ingenuo (caminata aleatoria) | Benchmark | El último a/a observado | U4-02 |
-| Media histórica | Benchmark | Promedio de los a/a pasados | U4-03 |
-| AR(p) | Serie de tiempo | Rezagos del a/a ($p$ por AIC) | U4-02 |
-| **SARIMA** | Serie de tiempo | Log del IMACEC, con estacionalidad | U2-04 |
-| **Lasso** | Explicativas, regularizado | Rezagos de 10 series | U4-03 |
-| **Random Forest** | Explicativas, machine learning | Rezagos de 10 series | U4-05 |
+|---|---|---|
+| Ingenuo (caminata aleatoria) | Benchmark | El último a/a observado 
+| Media histórica | Benchmark | Promedio de los a/a pasados 
+| AR(p) | Serie de tiempo | Rezagos del a/a ($p$ por AIC) 
+| **SARIMA** | Serie de tiempo | Log del IMACEC, con estacionalidad 
+| **Lasso** | Explicativas, regularizado | Rezagos de 10 series 
+| **Random Forest** | Explicativas, machine learning | Rezagos de 10 series 
 
 **Reglas para evitar el sesgo de anticipación (*look-ahead bias*):** predictores siempre rezagados, partición cronológica, hiperparámetros elegidos solo con el entrenamiento, validación con `TimeSeriesSplit` y reestimación con ventana expansiva.
 """)
@@ -419,7 +419,7 @@ from sklearn.inspection import permutation_importance
 from sklearn.metrics import mean_squared_error, mean_absolute_error
 from threadpoolctl import threadpool_limits
 
-threadpool_limits(1)   # igual que en U4-03: evita que la validación cruzada se ralentice
+threadpool_limits(1)   # evita que la validación cruzada se ralentice
 SEMILLA = 42           # para que el Random Forest entregue siempre los mismos resultados
 
 # statsmodels vuelve a activar sus avisos de convergencia al importarse; los silenciamos de nuevo.
@@ -487,7 +487,7 @@ plt.tight_layout(); plt.show()
 md(r"""
 ## 3. ¿Cuántos rezagos? Econometría frente a ciencia de datos
 
-Como en U4-05, comparamos modelos lineales con 1 a 6 rezagos de las 10 series usando **solo el entrenamiento** y la **misma muestra** para todos (si no, los AIC no son comparables).
+Comparamos modelos lineales con 1 a 6 rezagos de las 10 series usando **solo el entrenamiento** y la **misma muestra** para todos (si no, los AIC no son comparables).
 """)
 code(r"""
 filas = []
@@ -501,7 +501,7 @@ display(tabla_ic.round(1))
 print(f"AIC elige {tabla_ic['AIC'].idxmin()} rezagos; BIC elige {tabla_ic['BIC'].idxmin()}")
 """)
 md(r"""
-> **Decisión:** el AIC elige 6 rezagos, es decir 60 predictores para 88 meses de entrenamiento (menos de 1,5 meses por parámetro): un modelo así memoriza el ruido. El **BIC elige 1 rezago por serie (10 predictores)**, que es lo que usamos en Lasso y Random Forest. Es la misma lección de U4-05: con pocos datos, los conjuntos pequeños elegidos antes de estimar pronostican mejor.
+> **Decisión:** el AIC elige 6 rezagos, es decir 60 predictores para 88 meses de entrenamiento (menos de 1,5 meses por parámetro): un modelo así memoriza el ruido. El **BIC elige 1 rezago por serie (10 predictores)**, que es lo que usamos en Lasso y Random Forest. Con pocos datos, los conjuntos pequeños elegidos antes de estimar pronostican mejor.
 """)
 code(r"""
 X_cols = [f"{col}_lag1" for col in series]   # 10 predictores: el rezago 1 de cada serie
@@ -511,7 +511,7 @@ display(train[["y"] + X_cols].tail(3).round(2))
 md(r"""
 ## 4. Modelo de series de tiempo: SARIMA
 
-El IMACEC tiene **tendencia** (ADF no rechaza la raíz unitaria en el log nivel) y **estacionalidad** fuerte. Por eso modelamos el **log del índice** con un SARIMA con una diferencia regular y una estacional ($d = 1$, $D = 1$), y después convertimos el pronóstico del nivel en variación a/a. El orden se elige con **AIC sobre el entrenamiento** (U2-03), partiendo del "modelo aerolínea" de U2-04.
+El IMACEC tiene **tendencia** (ADF no rechaza la raíz unitaria en el log nivel) y **estacionalidad** fuerte. Por eso modelamos el **log del índice** con un SARIMA con una diferencia regular y una estacional ($d = 1$, $D = 1$), y después convertimos el pronóstico del nivel en variación a/a. El orden se elige con **AIC sobre el entrenamiento**, partiendo del "modelo aerolínea".
 """)
 code(r"""
 log_imacec = np.log(panel["imacec"]).loc[:ULTIMO_IMACEC]
@@ -530,7 +530,7 @@ ORDEN, ORDEN_EST = tabla_sarima.loc[0, "orden"], tabla_sarima.loc[0, "estacional
 print(f"Elegido por AIC: SARIMA{ORDEN}x{ORDEN_EST}")
 """)
 code(r"""
-# Diagnóstico de residuos del modelo elegido (U2-03): deberían ser ruido blanco
+# Diagnóstico de residuos del modelo elegido: deberían ser ruido blanco
 sarima_train = SARIMAX(log_train, order=ORDEN, seasonal_order=ORDEN_EST).fit(disp=False)
 print(sarima_train.summary().tables[1])
 lb = acorr_ljungbox(sarima_train.resid.iloc[13:], lags=[6, 12], return_df=True)
@@ -543,8 +543,8 @@ md(r"""
 md(r"""
 ## 5. Modelos con variables explicativas: hiperparámetros sin mirar el futuro
 
-- **Lasso (U4-03):** `Pipeline` con `StandardScaler` (la penalización depende de la escala) y `LassoCV` con `TimeSeriesSplit(5)`. El $\lambda$ se vuelve a elegir en cada reestimación, solo con datos pasados.
-- **Random Forest (U4-05):** 500 árboles. `max_features` y `min_samples_leaf` se eligen **una sola vez con el entrenamiento inicial** usando `GridSearchCV` y `TimeSeriesSplit`. No usamos el error *out-of-bag* porque no respeta el orden del tiempo.
+- **Lasso:** `Pipeline` con `StandardScaler` (la penalización depende de la escala) y `LassoCV` con `TimeSeriesSplit(5)`. El $\lambda$ se vuelve a elegir en cada reestimación, solo con datos pasados.
+- **Random Forest:** 500 árboles. `max_features` y `min_samples_leaf` se eligen **una sola vez con el entrenamiento inicial** usando `GridSearchCV` y `TimeSeriesSplit`. No usamos el error *out-of-bag* porque no respeta el orden del tiempo.
 """)
 code(r"""
 tscv = TimeSeriesSplit(n_splits=5)
@@ -561,7 +561,7 @@ print(f"RMSE de validación temporal: {-busqueda_bosque.best_score_:.3f} pp")
 md(r"""
 ## 6. Pronóstico fuera de muestra (*walk-forward*, un mes adelante)
 
-Simulamos a un analista que, desde enero de 2019, pronostica cada mes la variación a/a del mes siguiente (U4-03, U4-05):
+Simulamos a un analista que, desde enero de 2019, pronostica cada mes la variación a/a del mes siguiente:
 
 1. **Ventana expansiva:** el entrenamiento parte en 2011 y crece.
 2. **Reestimación anual:** al inicio de cada año se reestiman todos los modelos con la historia disponible.
@@ -672,7 +672,7 @@ md(r"""
 > 1. **El SARIMA es el único modelo que le gana al ingenuo en el total (R²oos de 5,4 %) y en todas las etapas**: 12 % en 2019, 3,9 % en la pandemia y 5,7 % en 2022–2026. La mejora es moderada, pero consistente. El AR(p) solo le gana al ingenuo en 2019, por poco.
 > 2. **El ingenuo es un benchmark exigente:** la variación a/a es muy persistente, así que repetir el último dato ya es un buen pronóstico.
 > 3. **Los modelos con variables explicativas no le ganan al ingenuo.** Lasso y Random Forest pierden incluso sin la pandemia. Las relaciones del notebook 1 cambian entre períodos y, con unos 90 meses de entrenamiento, el ruido de estimarlas pesa más que la información que aportan.
-> 4. **El Random Forest falla mucho en la pandemia:** un árbol pronostica promedios de meses que ya vio y **no extrapola** (U4-05), así que no podía anticipar caídas de −16 % ni rebotes de +20 %.
+> 4. **El Random Forest falla mucho en la pandemia:** un árbol pronostica promedios de meses que ya vio y **no extrapola**, así que no podía anticipar caídas de −16 % ni rebotes de +20 %.
 > 5. **La media histórica es el peor modelo:** la actividad de los últimos años crece bastante menos que el promedio 2011–2019.
 >
 > No ganarle al benchmark con los modelos de machine learning **no es un error**: es un resultado válido y lo reportamos tal cual.
@@ -681,7 +681,7 @@ md(r"""
 md(r"""
 ### 6.2 ¿Qué variables usa Lasso?
 
-Aunque Lasso no le gana al ingenuo, sus coeficientes muestran qué información macro tiene más relación con la actividad del mes siguiente. Lo estimamos con toda la muestra. Los coeficientes están **estandarizados** (efecto de subir una desviación estándar) y **no son causales** (U4-04).
+Aunque Lasso no le gana al ingenuo, sus coeficientes muestran qué información macro tiene más relación con la actividad del mes siguiente. Lo estimamos con toda la muestra. Los coeficientes están **estandarizados** (efecto de subir una desviación estándar) y **no son causales**.
 """)
 code(r"""
 lasso_final = Pipeline([("escala", StandardScaler()),
