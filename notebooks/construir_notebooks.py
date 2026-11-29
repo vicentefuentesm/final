@@ -393,7 +393,7 @@ md(r"""
 
 **Objetivo:** pronosticar la variación interanual del IMACEC, evaluar los modelos **fuera de muestra** contra un **benchmark ingenuo** y entregar la proyección a 12 meses con sus riesgos.
 
-| Modelo | Tipo | Variables | Clase de referencia |
+| Modelo | Tipo | Variables |
 |---|---|---|
 | Ingenuo (caminata aleatoria) | Benchmark | El último a/a observado 
 | Media histórica | Benchmark | Promedio de los a/a pasados 
